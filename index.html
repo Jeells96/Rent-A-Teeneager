@@ -2,9 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rent-A-Teenager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#a9825a">
+<title>Rent-A-Teenager — the neighborhood job board</title>
+<meta name="description" content="A neighborhood job board: teenagers post the days they're free, neighbors post the days they need help, and the board shows you where they overlap.">
+<meta property="og:title" content="Rent-A-Teenager">
+<meta property="og:description" content="The neighborhood job board — post work, find work.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8C%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -17,6 +26,10 @@
     --select-gold:#c98a2e;
     --tape:#f7f1de;
     --line:#c9b892;
+    --muted:#7a6f5c;
+    --muted-deep:#5c5142;
+    --danger:#a3271f;
+    --ok:#2f5c2a;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -26,9 +39,11 @@
       radial-gradient(circle at 80% 60%, rgba(0,0,0,0.05) 0, transparent 45%),
       var(--corkboard);
     background-blend-mode:multiply;
+    background-attachment:fixed;
     min-height:100vh;
     font-family:'Karla',sans-serif;
     color:var(--ink);
+    -webkit-text-size-adjust:100%;
   }
   body::before{
     content:"";
@@ -40,13 +55,18 @@
     z-index:0;
   }
   h1,h2,h3,.headline{font-family:'Kalam',cursive;}
-  #app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:24px 16px 60px;}
+  #app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:24px 16px calc(60px + env(safe-area-inset-bottom));}
+
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
 
   .board-title{
-    text-align:center;color:var(--tape);font-size:2.4rem;letter-spacing:1px;
+    text-align:center;color:var(--tape);font-size:2.4rem;letter-spacing:1px;font-weight:400;
     text-shadow:2px 2px 0 rgba(0,0,0,0.25);margin:8px 0 4px;transform:rotate(-1deg);
   }
-  .board-sub{text-align:center;color:var(--tape);opacity:0.85;font-size:0.95rem;margin:0 0 24px;}
+  .board-sub{text-align:center;color:var(--tape);opacity:0.9;font-size:0.95rem;margin:0 0 24px;}
 
   .card{
     background:var(--paper);border-radius:2px;padding:24px;
@@ -62,28 +82,31 @@
 
   .eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:0.7rem;font-weight:700;color:#8a7a5c;margin:0 0 6px;}
   h2.headline{font-size:1.6rem;margin:0 0 4px;}
-  p.desc{margin:0 0 20px;color:#5c5142;font-size:0.92rem;line-height:1.4;}
+  p.desc{margin:0 0 20px;color:var(--muted-deep);font-size:0.92rem;line-height:1.45;}
 
   .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
   @media (max-width:480px){.role-grid{grid-template-columns:1fr;}}
   .role-btn{
     background:var(--tape);border:2px solid var(--ink);border-radius:2px;padding:22px 14px;
-    text-align:center;cursor:pointer;font-family:'Kalam',cursive;font-size:1.25rem;
+    text-align:center;cursor:pointer;font-family:'Kalam',cursive;font-size:1.25rem;color:var(--ink);
     transition:transform .12s ease, box-shadow .12s ease;box-shadow:3px 3px 0 rgba(0,0,0,0.25);
+    display:block;width:100%;
   }
   .role-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 rgba(0,0,0,0.25);}
   .role-btn:active{transform:translate(0,0);box-shadow:1px 1px 0 rgba(0,0,0,0.25);}
   .role-btn .emoji{font-size:2rem;display:block;margin-bottom:6px;}
-  .role-btn .tag{display:block;font-family:'Karla',sans-serif;font-size:0.75rem;color:#7a6f5c;margin-top:4px;}
+  .role-btn .tag{display:block;font-family:'Karla',sans-serif;font-size:0.75rem;color:var(--muted);margin-top:4px;}
 
   label{display:block;font-weight:700;font-size:0.85rem;margin:14px 0 6px;}
-  label:first-of-type{margin-top:0;}
+  form label:first-of-type{margin-top:0;}
   input{
     width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:2px;
     background:#fffdf7;font-family:'Karla',sans-serif;font-size:1rem;color:var(--ink);
   }
-  input:focus, button:focus-visible{outline:3px solid var(--pin-blue);outline-offset:1px;border-color:var(--pin-blue);}
-  .error-msg{color:#a3271f;background:#f8dcd7;border:1px solid #e0a89f;padding:8px 10px;border-radius:2px;font-size:0.85rem;margin-top:10px;}
+  input:focus, button:focus-visible, a:focus-visible, input:focus-visible{
+    outline:3px solid var(--pin-blue);outline-offset:1px;border-color:var(--pin-blue);
+  }
+  .error-msg{color:var(--danger);background:#f8dcd7;border:1px solid #e0a89f;padding:8px 10px;border-radius:2px;font-size:0.85rem;margin-top:10px;}
   .hint{font-size:0.78rem;color:#8a7a5c;margin-top:4px;}
 
   .btn{
@@ -94,9 +117,14 @@
   .btn:hover{transform:translateY(-1px);}
   .btn:active{transform:translateY(1px);box-shadow:1px 1px 0 rgba(0,0,0,0.3);}
   .btn.full{width:100%;margin-top:18px;text-align:center;}
-  .btn.small{font-size:0.8rem;padding:6px 12px;box-shadow:2px 2px 0 rgba(0,0,0,0.3);}
-  .btn[disabled]{opacity:0.5;cursor:default;}
-  .link-back{display:inline-block;margin-top:14px;font-size:0.85rem;color:#6b6153;cursor:pointer;text-decoration:underline;background:none;border:none;font-family:'Karla',sans-serif;}
+  .btn.small{font-size:0.85rem;padding:7px 13px;box-shadow:2px 2px 0 rgba(0,0,0,0.3);}
+  .btn.ghost{background:var(--paper-dark);color:var(--ink);border:2px solid var(--ink);box-shadow:none;}
+  .btn.danger{background:var(--pin-red);color:#fff;}
+  .btn[disabled]{opacity:0.5;cursor:default;transform:none;}
+  body[data-busy] .btn,body[data-busy] .role-btn,body[data-busy] .cal-day,body[data-busy] .tab-btn{
+    opacity:0.55;pointer-events:none;
+  }
+  .link-back{display:inline-block;margin-top:14px;margin-right:14px;font-size:0.85rem;color:#6b6153;cursor:pointer;text-decoration:underline;background:none;border:none;font-family:'Karla',sans-serif;padding:4px 0;}
 
   .topbar{
     display:flex;justify-content:space-between;align-items:center;background:var(--tape);
@@ -106,57 +134,128 @@
   .whoami{font-size:0.85rem;}
   .whoami strong{font-family:'Kalam',cursive;font-size:1.1rem;}
   .badge{display:inline-block;font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle;}
-  .badge.worker{background:#dcecd8;color:#2f5c2a;}
+  .badge.worker{background:#dcecd8;color:var(--ok);}
   .badge.employer{background:#dbe6ef;color:#26506e;}
 
   .tabs{display:flex;gap:8px;margin-bottom:16px;}
-  .tab-btn{flex:1;font-family:'Kalam',cursive;font-size:0.9rem;padding:9px 4px;background:var(--paper-dark);border:2px solid var(--ink);border-radius:2px;cursor:pointer;color:var(--ink);white-space:nowrap;}
-  .tab-btn.active{background:var(--ink);color:var(--paper);}
+  .tab-btn{
+    flex:1;font-family:'Kalam',cursive;font-size:0.9rem;padding:9px 4px;background:var(--paper-dark);
+    border:2px solid var(--ink);border-radius:2px;cursor:pointer;color:var(--ink);white-space:nowrap;
+  }
+  .tab-btn[aria-selected="true"]{background:var(--ink);color:var(--paper);}
+  .tab-count{font-family:'Karla',sans-serif;font-size:0.68rem;font-weight:700;opacity:0.75;}
 
-  .legend{display:flex;gap:16px;font-size:0.78rem;color:#5c5142;margin-bottom:10px;flex-wrap:wrap;}
+  .legend{display:flex;gap:16px;font-size:0.78rem;color:var(--muted-deep);margin-bottom:10px;flex-wrap:wrap;}
   .legend span{display:inline-flex;align-items:center;gap:5px;}
   .legend .sw{width:11px;height:11px;border-radius:50%;display:inline-block;}
+  .legend .sw.ring{background:transparent;box-shadow:inset 0 0 0 2px var(--pin-blue);border-radius:3px;}
 
-  .cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
-  .cal-header button{background:none;border:2px solid var(--ink);border-radius:50%;width:34px;height:34px;font-size:1rem;cursor:pointer;}
-  .cal-title{font-family:'Kalam',cursive;font-size:1.3rem;}
+  .cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;}
+  .cal-header button{background:none;border:2px solid var(--ink);border-radius:50%;width:34px;height:34px;font-size:1rem;cursor:pointer;color:var(--ink);flex:none;}
+  .cal-header button[disabled]{opacity:0.3;cursor:default;}
+  .cal-title{font-family:'Kalam',cursive;font-size:1.3rem;text-align:center;flex:1;}
+  .cal-today-btn{
+    font-family:'Karla',sans-serif;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+    background:none;border:none;color:var(--pin-blue);cursor:pointer;text-decoration:underline;padding:2px 0;margin-bottom:8px;
+  }
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
   .cal-dow{text-align:center;font-size:0.7rem;font-weight:700;color:#8a7a5c;padding-bottom:4px;}
   .cal-day{
     aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     border:1.5px solid var(--line);border-radius:4px;background:#fffdf7;cursor:pointer;
-    font-size:0.85rem;user-select:none;padding-top:2px;
+    font-size:0.85rem;user-select:none;padding:2px 0 0;width:100%;font-family:inherit;color:inherit;
   }
   .cal-day.empty{border:none;background:transparent;cursor:default;}
-  .cal-day.past{color:#c4b9a3;background:#ece3ce;cursor:not-allowed;}
+  .cal-day[disabled]{color:#c4b9a3;background:#ece3ce;cursor:not-allowed;}
   .cal-day .day-num{font-size:0.8rem;}
   .cal-day .dot-row{display:flex;gap:2px;height:13px;}
   .cal-day .dot{font-size:0.55rem;line-height:1;min-width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;}
   .cal-day .dot.dot-red{background:var(--pin-red);}
   .cal-day .dot.dot-blue{background:var(--pin-blue);}
-  .cal-day.selected{background:var(--select-gold);border-color:var(--select-gold);}
-  .cal-day.selected .day-num{color:#fff;font-weight:700;}
-  .cal-day:not(.empty):not(.past):hover{border-color:var(--ink);}
+  .cal-day.today{box-shadow:inset 0 0 0 2px var(--pin-blue);}
+  .cal-day[aria-pressed="true"]{background:var(--select-gold);border-color:var(--select-gold);}
+  .cal-day[aria-pressed="true"] .day-num{color:#fff;font-weight:700;}
+  .cal-day:not(.empty):not([disabled]):hover{border-color:var(--ink);}
 
-  .save-row{display:flex;align-items:center;gap:12px;margin-top:16px;}
-  .saved-flash{color:#2f5c2a;font-size:0.85rem;font-weight:700;opacity:0;transition:opacity .3s;}
+  .save-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap;}
+  .saved-flash{color:var(--ok);font-size:0.85rem;font-weight:700;opacity:0;transition:opacity .3s;}
   .saved-flash.show{opacity:1;}
+  .unsaved-note{font-size:0.8rem;color:var(--danger);font-weight:700;}
+  .pick-count{font-size:0.82rem;color:var(--muted-deep);margin-top:10px;}
 
   .listing{background:#fffdf7;border:1.5px solid var(--line);border-radius:2px;padding:14px 16px;margin-bottom:10px;}
   .listing-name{font-family:'Kalam',cursive;font-size:1.15rem;margin:0 0 4px;}
-  .listing-meta{font-size:0.8rem;color:#7a6f5c;margin:0 0 8px;}
+  .listing-meta{font-size:0.8rem;color:var(--muted);margin:0 0 8px;}
+  .listing-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .phone-link{color:var(--pin-blue);text-decoration:none;font-weight:700;}
+  .phone-link:hover{text-decoration:underline;}
   .date-chip{display:inline-block;background:var(--paper-dark);border:1px solid var(--line);border-radius:10px;padding:2px 9px;font-size:0.78rem;margin:2px 4px 2px 0;}
   .empty-state{text-align:center;color:#8a7a5c;font-size:0.9rem;padding:30px 10px;font-style:italic;}
-  .section-label{font-family:'Kalam',cursive;font-size:1.1rem;margin:22px 0 10px;border-bottom:2px dashed var(--line);padding-bottom:4px;}
+  .section-label{
+    font-family:'Kalam',cursive;font-size:1.1rem;margin:22px 0 10px;border-bottom:2px dashed var(--line);
+    padding-bottom:4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  }
   .section-label:first-of-type{margin-top:0;}
+  .section-label .count{font-family:'Karla',sans-serif;font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:1px;}
 
-  .switch-link{background:none;border:none;color:#6b6153;font-size:0.78rem;text-decoration:underline;cursor:pointer;font-family:'Karla',sans-serif;}
+  .search-row{display:flex;gap:8px;align-items:center;margin-bottom:16px;}
+  .search-input{width:auto;flex:1;min-width:0;font-size:0.95rem;padding:9px 12px;}
+
+  .stat-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .stat{flex:1;min-width:110px;background:#fffdf7;border:1.5px solid var(--line);border-radius:2px;padding:10px 12px;text-align:center;}
+  .stat strong{display:block;font-family:'Kalam',cursive;font-size:1.5rem;line-height:1.15;}
+  .stat span{font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;color:#8a7a5c;}
+
+  .banner{
+    background:#f8dcd7;border:2px solid #e0a89f;border-radius:2px;padding:10px 14px;margin-bottom:16px;
+    font-size:0.85rem;color:var(--danger);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+
+  .switch-link{background:none;border:none;color:#6b6153;font-size:0.78rem;text-decoration:underline;cursor:pointer;font-family:'Karla',sans-serif;padding:4px 2px;}
   .loading-msg{color:var(--tape);text-align:center;padding:60px 0;font-family:'Kalam',cursive;font-size:1.2rem;}
 
+  .check{width:auto;height:18px;}
+  .check-row{display:flex;align-items:center;gap:10px;font-weight:400;margin:10px 0;font-size:1rem;}
+
+  /* ---- toasts ---- */
+  .toast-host{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:80;
+    bottom:calc(18px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:8px;align-items:center;
+    width:min(420px, calc(100% - 32px));pointer-events:none;
+  }
+  .toast{
+    background:var(--ink);color:var(--paper);border-radius:3px;padding:11px 16px;font-size:0.88rem;
+    box-shadow:0 6px 18px rgba(0,0,0,0.4);width:100%;text-align:center;
+    animation:toast-in .18s ease;
+  }
+  .toast.out{opacity:0;transition:opacity .3s;}
+  .toast-ok{background:#2f5c2a;}
+  .toast-error{background:var(--danger);}
+  @keyframes toast-in{from{transform:translateY(10px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+  /* ---- modal ---- */
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:90;background:rgba(20,15,10,0.55);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .modal-card{
+    background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:20px;
+    max-width:420px;width:100%;box-shadow:0 8px 26px rgba(0,0,0,0.45);animation:tutorial-pop-in .18s ease;
+  }
+  .modal-card h2{margin:0 0 8px;font-size:1.35rem;}
+  .modal-card p{margin:0 0 18px;font-size:0.9rem;color:var(--muted-deep);line-height:1.45;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;}
+
+  /* ---- tutorial ---- */
   .tutorial-overlay{
     position:fixed;inset:0;z-index:50;background:rgba(20,15,10,0.5);
-    display:flex;align-items:flex-start;justify-content:center;padding:16px;
-    padding-top:max(240px, calc(env(safe-area-inset-top) + 220px));
+    display:flex;align-items:flex-end;justify-content:center;padding:16px;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  .tutorial-overlay.at-top{
+    align-items:flex-start;
+    padding-top:calc(24px + env(safe-area-inset-top));
   }
   .tutorial-popup{
     position:relative;z-index:52;
@@ -166,6 +265,7 @@
   }
   @keyframes tutorial-pop-in{from{transform:translateY(-12px);opacity:0;}to{transform:translateY(0);opacity:1;}}
   .tutorial-popup p{margin:0 0 16px;font-size:1rem;line-height:1.4;font-family:'Kalam',cursive;}
+  .tutorial-progress{font-family:'Karla',sans-serif;font-size:0.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;}
   .tutorial-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
   @keyframes tutorial-flash-anim{
     0%,100%{box-shadow:0 0 0 0 rgba(201,79,61,0.6);}
@@ -177,12 +277,21 @@
   }
   @media (prefers-reduced-motion: reduce){
     .tutorial-flash{animation:none;outline:3px solid var(--pin-red);}
+    .role-btn,.btn,.toast,.modal-card,.tutorial-popup{transition:none;animation:none;}
   }
-  @media (prefers-reduced-motion: reduce){.role-btn, .btn{transition:none;}}
 </style>
 </head>
 <body>
 <div id="app"><div class="loading-msg">Pinning up the corkboard…</div></div>
+<div id="toast-host" class="toast-host" role="status" aria-live="polite" aria-atomic="false"></div>
+<div id="modal-host"></div>
+
+<noscript>
+  <div style="max-width:600px;margin:40px auto;background:#f2e9d8;padding:24px;font-family:sans-serif;">
+    <h1 style="margin-top:0;">Rent-A-Teenager</h1>
+    <p>This job board needs JavaScript to load the calendar and listings. Please enable JavaScript and reload.</p>
+  </div>
+</noscript>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
@@ -208,8 +317,8 @@ const TUTORIAL_STEPS = {
   worker: [
     { target: null, switchTab: "calendar", text: "Quick tour of how this works — tap Next to keep going, or Skip whenever." },
     { target: "tab-calendar", switchTab: "calendar", text: "This is your Calendar. Tap any day to mark yourself available — tap it again to un-mark it." },
-    { target: "confirm-btn", switchTab: "calendar", text: "Once you've picked your days, hit Confirm to save them." },
-    { target: "tab-list", switchTab: "list", text: "List view shows every job that's been posted, including what it pays." },
+    { target: "confirm-btn", switchTab: "calendar", text: "Once you've picked your days, hit Confirm to save them. Nothing is posted until you do." },
+    { target: "tab-list", switchTab: "list", text: "List view shows every job that's been posted, including what it pays. Use the search box to narrow it down." },
     { target: "tab-matches", switchTab: "matches", text: "Matches shows you exactly which days line up between you and someone who needs help." },
     { target: "mark-worked-btn", switchTab: "matches", text: "After you've actually done the work, come back here and tap Mark days worked to log it." },
     { target: "tab-history", switchTab: "history", text: "History keeps a running log of every job you've completed." },
@@ -219,13 +328,13 @@ const TUTORIAL_STEPS = {
   employer: [
     { target: null, switchTab: "calendar", text: "Quick tour of how this works — tap Next to keep going, or Skip whenever." },
     { target: "tab-calendar", switchTab: "calendar", text: "This is your Calendar. Tap any day you need help — tap it again to remove it." },
-    { target: "confirm-btn", switchTab: "calendar", text: "Hit Confirm once you've picked your days. Right after, you'll get a chance to describe the job and what it pays — totally optional." },
+    { target: "confirm-btn", switchTab: "calendar", text: "Hit Confirm once you've picked your days. The first time, you'll get a chance to describe the job and what it pays — and you can edit that any time." },
     { target: "tab-list", switchTab: "list", text: "List view shows worker availability and every request that's been posted." },
     { target: "resume-btn", switchTab: "list", text: "Tap Resume on any worker's card to see their completed job history before you bring them on." },
     { target: "tab-matches", switchTab: "matches", text: "Matches shows exactly which workers line up with the days you need help." },
     { target: "mark-worked-btn", switchTab: "matches", text: "Once a job's done, mark it here — it logs to History and clears those days off the calendar." },
     { target: "tab-history", switchTab: "history", text: "History shows every completed job on the board." },
-    { target: "settings-btn", switchTab: "history", text: "Settings lets you manage entries or leave the board." },
+    { target: "settings-btn", switchTab: "history", text: "Settings lets you edit your job details, manage entries, or leave the board." },
     { target: null, switchTab: "calendar", text: "That's it — you're ready to go!" }
   ]
 };
@@ -238,7 +347,10 @@ let mainTab = "calendar";
 let calMonth = new Date().getMonth();
 let calYear = new Date().getFullYear();
 let selectedDates = new Set();
+let savedDates = [];       // last-confirmed dates, for the unsaved-changes indicator
 let formError = "";
+let listQuery = "";
+let dataError = "";
 let allWorkers = [];
 let allEmployers = [];
 let allCompletedWork = [];
@@ -249,8 +361,99 @@ let resumeWorkerId = null;
 let tutorialActive = null; // null | "worker" | "employer"
 let tutorialStep = 0;
 let unsubs = [];
+let busy = false;
+let lastFocusView = null;
 
 const root = document.getElementById("app");
+const toastHost = document.getElementById("toast-host");
+const modalHost = document.getElementById("modal-host");
+const HEADER = `<h1 class="board-title">📌 Rent-A-Teenager</h1>`;
+
+// ---------- tiny UI primitives ----------
+function toast(message, kind = "info", ms = 3400){
+  const el = document.createElement("div");
+  el.className = `toast toast-${kind}`;
+  el.textContent = message;
+  toastHost.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 320);
+  }, ms);
+}
+
+function confirmDialog({ title, body, confirmLabel = "Confirm", cancelLabel = "Cancel", danger = false }){
+  return new Promise(resolve => {
+    const previouslyFocused = document.activeElement;
+    modalHost.innerHTML = `
+      <div class="modal-backdrop">
+        <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+          <h2 class="headline" id="modalTitle">${escapeHtml(title)}</h2>
+          <p id="modalBody">${escapeHtml(body)}</p>
+          <div class="modal-actions">
+            <button class="btn small ghost" data-act="cancel">${escapeHtml(cancelLabel)}</button>
+            <button class="btn small${danger ? " danger" : ""}" data-act="ok">${escapeHtml(confirmLabel)}</button>
+          </div>
+        </div>
+      </div>`;
+    const card = modalHost.querySelector(".modal-card");
+    const okBtn = modalHost.querySelector('[data-act="ok"]');
+    const cancelBtn = modalHost.querySelector('[data-act="cancel"]');
+
+    const close = (value) => {
+      document.removeEventListener("keydown", onKey, true);
+      modalHost.innerHTML = "";
+      try { previouslyFocused && previouslyFocused.focus({ preventScroll: true }); } catch (e) { /* gone from the DOM */ }
+      resolve(value);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); close(false); return; }
+      if (e.key !== "Tab") return;
+      const focusable = card.querySelectorAll("button");
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+
+    okBtn.onclick = () => close(true);
+    cancelBtn.onclick = () => close(false);
+    modalHost.querySelector(".modal-backdrop").onclick = (e) => {
+      if (e.target.classList.contains("modal-backdrop")) close(false);
+    };
+    document.addEventListener("keydown", onKey, true);
+    okBtn.focus({ preventScroll: true });
+  });
+}
+
+function setBusy(value){
+  busy = value;
+  if (value) document.body.dataset.busy = "1";
+  else delete document.body.dataset.busy;
+}
+
+// Wraps an async handler so a double-tap can't fire it twice mid-write.
+function guarded(fn){
+  return async (...args) => {
+    if (busy) return;
+    setBusy(true);
+    try { await fn(...args); }
+    finally { setBusy(false); }
+  };
+}
+
+function errText(e){ return (e && e.message) || String(e || "try again."); }
+
+// ---------- helpers ----------
+const HTML_ESCAPES = { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" };
+// Escapes for both text and quoted-attribute contexts, and renders null/undefined as "".
+function escapeHtml(str){
+  return String(str ?? "").replace(/[&<>"']/g, c => HTML_ESCAPES[c]);
+}
+
+function tutorialTargetName(){
+  if (!tutorialActive) return null;
+  return TUTORIAL_STEPS[tutorialActive][tutorialStep].target;
+}
+function flashClass(name){ return tutorialTargetName() === name ? "tutorial-flash" : ""; }
 
 function hasTutorialBeenSeen(role){
   try { return localStorage.getItem(TUTORIAL_KEY_PREFIX + role) === "1"; }
@@ -266,13 +469,20 @@ function maybeStartTutorial(role){
   const first = TUTORIAL_STEPS[role][0];
   if (first.switchTab) mainTab = first.switchTab;
 }
-function isFlashTarget(name){
-  if (!tutorialActive) return false;
-  return TUTORIAL_STEPS[tutorialActive][tutorialStep].target === name;
-}
-function flashClass(name){ return isFlashTarget(name) ? "tutorial-flash" : ""; }
 
 function normalizePhone(p){ return (p || "").replace(/\D/g, ""); }
+function formatPhone(p){
+  const d = normalizePhone(p);
+  if (d.length === 10) return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+  if (d.length === 11 && d[0] === "1") return `(${d.slice(1,4)}) ${d.slice(4,7)}-${d.slice(7)}`;
+  return p || "";
+}
+function phoneLink(p){
+  const digits = normalizePhone(p);
+  if (!digits) return "";
+  return `<a class="phone-link" href="tel:${escapeHtml(digits)}">📞 ${escapeHtml(formatPhone(p))}</a>`;
+}
+
 function nameSlug(first, last){
   return (first.trim() + "-" + last.trim()).toLowerCase().replace(/[^a-z0-9-]/g, "");
 }
@@ -281,9 +491,15 @@ function todayStr(){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 function dateKey(y,m,d){ return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
+function parseISO(iso){
+  const [y,m,d] = String(iso).split("-").map(Number);
+  return new Date(y, m-1, d);
+}
 function formatDateChip(iso){
-  const [y,m,d] = iso.split("-").map(Number);
-  return new Date(y, m-1, d).toLocaleDateString(undefined, { month:"short", day:"numeric" });
+  const d = parseISO(iso);
+  const opts = { month:"short", day:"numeric" };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  return d.toLocaleDateString(undefined, opts);
 }
 function formatDateRanges(dates){
   if (!dates || !dates.length) return [];
@@ -292,7 +508,7 @@ function formatDateRanges(dates){
   let start = sorted[0], prev = sorted[0];
   for (let i=1; i<sorted.length; i++){
     const cur = sorted[i];
-    const diffDays = Math.round((new Date(cur) - new Date(prev)) / 86400000);
+    const diffDays = Math.round((parseISO(cur) - parseISO(prev)) / 86400000);
     if (diffDays === 1) {
       prev = cur;
     } else {
@@ -303,58 +519,91 @@ function formatDateRanges(dates){
   ranges.push([start, prev]);
   return ranges.map(([s,e]) => s === e ? formatDateChip(s) : `${formatDateChip(s)}–${formatDateChip(e)}`);
 }
+// The board is about days that haven't happened yet — stale entries shouldn't
+// pad out listings or produce "matches" on dates that already passed.
+function upcoming(dates){
+  const today = todayStr();
+  return (dates || []).filter(d => d >= today).sort();
+}
+function chipsFor(dates){
+  return formatDateRanges(dates).map(r => `<span class="date-chip">${escapeHtml(r)}</span>`).join("");
+}
 function getOverlap(datesA, datesB){
   const setB = new Set(datesB || []);
   return (datesA || []).filter(d => setB.has(d)).sort();
-}
-function escapeHtml(str){
-  const d = document.createElement("div");
-  d.innerText = str;
-  return d.innerHTML;
 }
 function displayName(u){
   const name = `${u.firstName || ""} ${u.lastName || ""}`.trim();
   return name || (u.role === "employer" ? "Employer" : "Worker");
 }
+function byName(a,b){ return displayName(a).localeCompare(displayName(b)); }
+// Counts only upcoming days, so the calendar dots agree with the List and
+// Matches tabs rather than advertising days that already passed.
 function computeCounts(items, field){
   const counts = {};
-  items.forEach(item => (item[field] || []).forEach(d => { counts[d] = (counts[d]||0) + 1; }));
+  items.forEach(item => upcoming(item[field]).forEach(d => { counts[d] = (counts[d]||0) + 1; }));
   return counts;
 }
+function jobLine(rec){
+  const desc = rec.jobDescription || "";
+  const pay = rec.payRate || "";
+  if (!desc && !pay) return "";
+  return `<p class="listing-meta">${escapeHtml(desc)}${desc && pay ? " · " : ""}${escapeHtml(pay)}</p>`;
+}
+function matchesQuery(...fields){
+  const q = listQuery.trim().toLowerCase();
+  if (!q) return true;
+  return fields.some(f => String(f ?? "").toLowerCase().includes(q));
+}
+function sameDates(a, b){
+  if (a.length !== b.length) return false;
+  return a.every((v, i) => v === b[i]);
+}
+function hasUnsavedDates(){
+  return !sameDates(Array.from(selectedDates).sort(), [...savedDates].sort());
+}
 
-async function rememberSession(role, docId){
+function rememberSession(role, docId){
   try { localStorage.setItem(SESSION_KEY, JSON.stringify({ role, docId })); }
   catch (e) { /* non-fatal, e.g. private browsing */ }
 }
-async function forgetSession(){
+function forgetSession(){
   try { localStorage.removeItem(SESSION_KEY); }
   catch (e) { /* non-fatal */ }
 }
-async function readRememberedSession(){
+function readRememberedSession(){
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch (e) { return null; }
 }
 
+// Adopts a signed-in record as the current user and seeds calendar state from it.
+function adoptUser(role, docId, data){
+  currentUser = { docId, role, ...data };
+  const field = role === "worker" ? "availability" : "requestedDates";
+  savedDates = upcoming(currentUser[field]);
+  selectedDates = new Set(savedDates);
+}
+
 // ---------- bootstrap ----------
 (async () => {
-  const remembered = await readRememberedSession();
-  if (remembered) {
+  const remembered = readRememberedSession();
+  if (remembered && remembered.role && remembered.docId) {
     try {
       const snap = await getDoc(doc(db, remembered.role === "worker" ? "workers" : "employers", remembered.docId));
       if (snap.exists()) {
-        currentUser = { docId: remembered.docId, role: remembered.role, ...snap.data() };
-        selectedDates = new Set(currentUser[remembered.role === "worker" ? "availability" : "requestedDates"] || []);
+        adoptUser(remembered.role, remembered.docId, snap.data());
         view = "main";
         maybeStartTutorial(remembered.role);
         attachListeners();
         render();
         return;
-      } else {
-        await forgetSession();
       }
-    } catch (e) { /* fall through to role select */ }
+      forgetSession();
+    } catch (e) {
+      toast("Couldn't reach the board — showing the sign-in screen.", "error");
+    }
   }
   view = "roleSelect";
   render();
@@ -362,32 +611,42 @@ async function readRememberedSession(){
 
 function attachListeners(){
   clearListeners();
-  const uEmp = onSnapshot(collection(db, "employers"), (snap) => {
-    allEmployers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (view === "main" || view === "settings") render();
-  }, () => {});
-  unsubs.push(uEmp);
+  dataError = "";
 
-  const uHist = onSnapshot(collection(db, "completedWork"), (snap) => {
+  const onError = () => {
+    dataError = "Live updates stopped — the board may be out of date.";
+    render();
+  };
+
+  unsubs.push(onSnapshot(collection(db, "employers"), (snap) => {
+    allEmployers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (dataError) { dataError = ""; }
+    if (view === "main" || view === "settings") render();
+  }, onError));
+
+  unsubs.push(onSnapshot(collection(db, "completedWork"), (snap) => {
     allCompletedWork = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     if (view === "main" || view === "resume") render();
-  }, () => {});
-  unsubs.push(uHist);
+  }, onError));
 
   if (currentUser.role === "employer") {
-    const uWork = onSnapshot(collection(db, "workers"), (snap) => {
+    unsubs.push(onSnapshot(collection(db, "workers"), (snap) => {
       allWorkers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       if (view === "main" || view === "settings") render();
-    }, () => {});
-    unsubs.push(uWork);
+    }, onError));
   }
 }
 function clearListeners(){ unsubs.forEach(u => u()); unsubs = []; }
+
+window.retryListeners = () => { if (currentUser) attachListeners(); render(); };
 
 // ---------- nav actions ----------
 window.goRoleSelect = () => { view = "roleSelect"; formError=""; render(); };
 window.goEmployerPin = () => { view = "employerPin"; formError=""; render(); };
 window.goWorkerName = () => { view = "workerName"; formError=""; render(); };
+window.goSettings = () => { view = "settings"; render(); };
+window.goMain = () => { view = "main"; formError=""; render(); };
+window.goJobInfo = () => { view = "employerJobInfo"; render(); };
 
 window.submitPin = () => {
   const val = document.getElementById("pinInput").value.trim();
@@ -401,11 +660,12 @@ window.submitPin = () => {
   render();
 };
 
-window.submitEmployerName = async () => {
+window.submitEmployerName = guarded(async () => {
   const first = document.getElementById("empFirst").value.trim();
   const last = document.getElementById("empLast").value.trim();
   const phone = document.getElementById("empPhone").value.trim();
   if (!first || !last || !phone) { formError = "First name, last name, and phone number are all required."; render(); return; }
+  if (normalizePhone(phone).length < 7) { formError = "That phone number looks too short."; render(); return; }
   const slug = nameSlug(first, last);
   if (!slug) { formError = "Please enter a valid name."; render(); return; }
   try {
@@ -414,25 +674,24 @@ window.submitEmployerName = async () => {
     if (existing.exists()) {
       // always re-save name/phone on login — heals any older record that's missing it
       await setDoc(ref, { firstName: first, lastName: last, phone }, { merge: true });
-      currentUser = { docId: slug, role: "employer", ...existing.data(), firstName: first, lastName: last, phone };
-      selectedDates = new Set(currentUser.requestedDates || []);
+      adoptUser("employer", slug, { ...existing.data(), firstName: first, lastName: last, phone });
     } else {
-      await setDoc(ref, { firstName: first, lastName: last, phone, pin: EMPLOYER_PIN, requestedDates: [], createdAt: new Date().toISOString() });
-      currentUser = { docId: slug, role: "employer", firstName: first, lastName: last, phone, requestedDates: [] };
-      selectedDates = new Set();
+      const record = { firstName: first, lastName: last, phone, requestedDates: [], createdAt: new Date().toISOString() };
+      await setDoc(ref, record);
+      adoptUser("employer", slug, record);
     }
-    await rememberSession("employer", slug);
+    rememberSession("employer", slug);
     view = "main"; mainTab = "calendar"; formError = "";
     maybeStartTutorial("employer");
     attachListeners();
     render();
   } catch (e) {
-    formError = "Couldn't sign you in — " + (e.message || "try again.");
+    formError = "Couldn't sign you in — " + errText(e);
     render();
   }
-};
+});
 
-window.submitWorkerName = async () => {
+window.submitWorkerName = guarded(async () => {
   const first = document.getElementById("wFirstLookup").value.trim();
   const last = document.getElementById("wLastLookup").value.trim();
   if (!first || !last) { formError = "First and last name are both required."; render(); return; }
@@ -444,9 +703,8 @@ window.submitWorkerName = async () => {
     if (existing.exists() && existing.data().phone) {
       // always re-save name on login — heals any older record that's missing it
       await setDoc(ref, { firstName: first, lastName: last }, { merge: true });
-      currentUser = { docId: slug, role: "worker", ...existing.data(), firstName: first, lastName: last };
-      selectedDates = new Set(currentUser.availability || []);
-      await rememberSession("worker", slug);
+      adoptUser("worker", slug, { ...existing.data(), firstName: first, lastName: last });
+      rememberSession("worker", slug);
       view = "main"; mainTab = "calendar"; formError = "";
       maybeStartTutorial("worker");
       attachListeners();
@@ -458,76 +716,112 @@ window.submitWorkerName = async () => {
       render();
     }
   } catch (e) {
-    formError = "Something went wrong — " + (e.message || "try again.");
+    formError = "Something went wrong — " + errText(e);
     render();
   }
-};
+});
 
-window.submitWorkerInfo = async () => {
+window.submitWorkerInfo = guarded(async () => {
   const phone = normalizePhone(document.getElementById("wPhone").value.trim());
   const age = parseInt(document.getElementById("wAge").value, 10);
   const parent = document.getElementById("wParent").value.trim();
-  if (phone.length < 7 || !age || !parent) { formError = "All fields are required."; render(); return; }
+  if (phone.length < 7) { formError = "That phone number looks too short."; render(); return; }
+  if (!age || age < 10 || age > 25) { formError = "Please enter an age between 10 and 25."; render(); return; }
+  if (!parent) { formError = "A parent's name is required."; render(); return; }
   try {
     const { first, last, slug } = pendingWorker;
     const ref = doc(db, "workers", slug);
     const existing = await getDoc(ref);
     const priorAvailability = existing.exists() ? (existing.data().availability || []) : [];
-    await setDoc(ref, {
+    const record = {
       firstName: first, lastName: last, phone, age, parentName: parent,
       availability: priorAvailability, createdAt: new Date().toISOString()
-    }, { merge: true });
-    currentUser = { docId: slug, role: "worker", firstName: first, lastName: last, phone, age, parentName: parent, availability: priorAvailability };
-    selectedDates = new Set(priorAvailability);
-    await rememberSession("worker", slug);
+    };
+    await setDoc(ref, record, { merge: true });
+    adoptUser("worker", slug, record);
+    rememberSession("worker", slug);
     view = "main"; mainTab = "calendar"; formError = "";
     maybeStartTutorial("worker");
     attachListeners();
     render();
   } catch (e) {
-    formError = "Couldn't save that — " + (e.message || "try again.");
+    formError = "Couldn't save that — " + errText(e);
     render();
   }
-};
+});
 
 window.switchUser = async () => {
-  if (!confirm("Switch to a different login?")) return;
+  const ok = await confirmDialog({
+    title: "Switch login?",
+    body: "You'll be signed out on this device. Your entry stays on the board — sign back in with the same name to pick up where you left off.",
+    confirmLabel: "Switch login"
+  });
+  if (!ok) return;
   clearListeners();
-  await forgetSession();
+  forgetSession();
   currentUser = null;
-  allWorkers = []; allEmployers = [];
+  allWorkers = []; allEmployers = []; allCompletedWork = [];
+  selectedDates = new Set(); savedDates = [];
+  listQuery = ""; dataError = "";
   view = "roleSelect";
   render();
 };
 
-window.goSettings = () => { view = "settings"; render(); };
-window.goMain = () => { view = "main"; render(); };
-
 window.deleteMyEntry = async () => {
-  if (!confirm("Delete your entry? This can't be undone.")) return;
+  const ok = await confirmDialog({
+    title: "Delete your entry?",
+    body: "This removes your listing and posted days from the board for good. Completed work already logged in History stays there.",
+    confirmLabel: "Delete",
+    danger: true
+  });
+  if (!ok) return;
   try {
     await deleteDoc(doc(db, currentUser.role === "worker" ? "workers" : "employers", currentUser.docId));
     clearListeners();
-    await forgetSession();
+    forgetSession();
     currentUser = null;
-    allWorkers = []; allEmployers = [];
+    allWorkers = []; allEmployers = []; allCompletedWork = [];
+    selectedDates = new Set(); savedDates = [];
     view = "roleSelect";
     render();
+    toast("Entry deleted.", "ok");
   } catch (e) {
-    alert("Couldn't delete: " + (e.message || e));
+    toast("Couldn't delete: " + errText(e), "error");
   }
 };
 
 window.deleteEntry = async (collectionName, id) => {
-  if (!confirm("Delete this entry? This can't be undone.")) return;
+  const record = (collectionName === "workers" ? allWorkers : allEmployers).find(x => x.id === id);
+  const label = record ? displayName(record) : "this entry";
+  const ok = await confirmDialog({
+    title: `Delete ${label}?`,
+    body: "This removes their listing and posted days from the board for good.",
+    confirmLabel: "Delete",
+    danger: true
+  });
+  if (!ok) return;
   try {
     await deleteDoc(doc(db, collectionName, id));
+    toast(`${label} removed.`, "ok");
   } catch (e) {
-    alert("Couldn't delete: " + (e.message || e));
+    toast("Couldn't delete: " + errText(e), "error");
   }
 };
 
 window.setTab = (tab) => { mainTab = tab; render(); };
+window.tabsKey = (e) => {
+  const order = ["calendar","list","matches","history"];
+  const i = order.indexOf(mainTab);
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    const next = (i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length;
+    mainTab = order[next];
+    render();
+    const btn = document.getElementById("tab-" + mainTab);
+    if (btn) btn.focus({ preventScroll: true });
+  }
+};
+window.setListQuery = (value) => { listQuery = value; render(); };
 
 window.nextTutorialStep = () => {
   const steps = TUTORIAL_STEPS[tutorialActive];
@@ -559,46 +853,69 @@ window.replayTutorial = () => {
   view = "main";
   render();
 };
+
 window.navMonth = (delta) => {
   calMonth += delta;
   if (calMonth < 0) { calMonth = 11; calYear--; }
   if (calMonth > 11) { calMonth = 0; calYear++; }
   render();
 };
+window.goToday = () => {
+  const now = new Date();
+  calMonth = now.getMonth();
+  calYear = now.getFullYear();
+  render();
+};
 window.toggleDay = (iso) => {
   if (iso < todayStr()) return;
   if (selectedDates.has(iso)) selectedDates.delete(iso); else selectedDates.add(iso);
   render();
+  const cell = document.getElementById("day-" + iso);
+  if (cell) cell.focus({ preventScroll: true });
 };
-window.confirmDates = async () => {
-  const field = currentUser.role === "worker" ? "availability" : "requestedDates";
+window.clearMonthPicks = () => {
+  const prefix = `${calYear}-${String(calMonth+1).padStart(2,"0")}-`;
+  Array.from(selectedDates).forEach(d => { if (d.startsWith(prefix)) selectedDates.delete(d); });
+  render();
+};
+
+window.confirmDates = guarded(async () => {
+  const isEmployer = currentUser.role === "employer";
+  const field = isEmployer ? "requestedDates" : "availability";
   const arr = Array.from(selectedDates).sort();
   try {
-    await setDoc(doc(db, currentUser.role === "worker" ? "workers" : "employers", currentUser.docId), { [field]: arr }, { merge: true });
+    await setDoc(doc(db, isEmployer ? "employers" : "workers", currentUser.docId), { [field]: arr }, { merge: true });
     currentUser[field] = arr;
-    if (currentUser.role === "employer") {
+    savedDates = arr;
+    // First-time employers get prompted for job details; after that it lives in Settings.
+    if (isEmployer && !currentUser.jobDescription && !currentUser.payRate) {
       view = "employerJobInfo";
       render();
       return;
     }
+    render();
     const flash = document.getElementById("savedFlash");
     if (flash) { flash.classList.add("show"); setTimeout(() => flash.classList.remove("show"), 1800); }
+    toast(arr.length ? `Saved ${arr.length} day${arr.length === 1 ? "" : "s"}.` : "Cleared your days.", "ok");
   } catch (e) {
-    alert("Couldn't save: " + (e.message || e));
+    toast("Couldn't save: " + errText(e), "error");
   }
-};
+});
 
-window.saveJobInfo = async () => {
+window.saveJobInfo = guarded(async () => {
   const jobDescription = document.getElementById("jobDesc").value.trim();
   const payRate = document.getElementById("payRate").value.trim();
   try {
     await setDoc(doc(db, "employers", currentUser.docId), { jobDescription, payRate }, { merge: true });
     currentUser.jobDescription = jobDescription;
     currentUser.payRate = payRate;
-  } catch (e) { /* non-fatal */ }
+    toast("Job details saved.", "ok");
+  } catch (e) {
+    toast("Couldn't save job details: " + errText(e), "error");
+  }
   view = "main"; mainTab = "calendar";
   render();
-};
+});
 window.skipJobInfo = () => {
   view = "main"; mainTab = "calendar";
   render();
@@ -606,6 +923,7 @@ window.skipJobInfo = () => {
 
 window.startMarkWorked = (idx) => {
   markWorkedContext = matchesCache[idx];
+  if (!markWorkedContext) return;
   markWorkedSelected = new Set(markWorkedContext.overlapDates);
   view = "markWorked";
   render();
@@ -613,12 +931,14 @@ window.startMarkWorked = (idx) => {
 
 window.toggleWorkedDay = (d) => {
   if (markWorkedSelected.has(d)) markWorkedSelected.delete(d); else markWorkedSelected.add(d);
+  const btn = document.getElementById("confirmWorkedBtn");
+  if (btn) btn.disabled = markWorkedSelected.size === 0;
 };
 
-window.confirmWorkDone = async () => {
+window.confirmWorkDone = guarded(async () => {
   const ctx = markWorkedContext;
   const daysWorked = Array.from(markWorkedSelected).sort();
-  if (!daysWorked.length) { alert("Select at least one day."); return; }
+  if (!daysWorked.length) { toast("Select at least one day.", "error"); return; }
 
   try {
     await addDoc(collection(db, "completedWork"), {
@@ -628,7 +948,7 @@ window.confirmWorkDone = async () => {
       days: daysWorked, completedAt: new Date().toISOString()
     });
   } catch (e) {
-    alert("Couldn't save to history — nothing else was changed: " + (e.message || e));
+    toast("Couldn't save to history — nothing else was changed: " + errText(e), "error");
     return;
   }
 
@@ -639,10 +959,11 @@ window.confirmWorkDone = async () => {
     await setDoc(workerRef, { availability: newAvailability }, { merge: true });
     if (currentUser.role === "worker" && currentUser.docId === ctx.workerId) {
       currentUser.availability = newAvailability;
-      selectedDates = new Set(newAvailability);
+      savedDates = upcoming(newAvailability);
+      selectedDates = new Set(savedDates);
     }
   } catch (e) {
-    alert("Saved to history, but couldn't update the worker's availability: " + (e.message || e));
+    toast("Saved to history, but couldn't update the worker's availability: " + errText(e), "error");
   }
 
   try {
@@ -652,16 +973,18 @@ window.confirmWorkDone = async () => {
     await setDoc(employerRef, { requestedDates: newRequested }, { merge: true });
     if (currentUser.role === "employer" && currentUser.docId === ctx.employerId) {
       currentUser.requestedDates = newRequested;
-      selectedDates = new Set(newRequested);
+      savedDates = upcoming(newRequested);
+      selectedDates = new Set(savedDates);
     }
   } catch (e) {
-    alert("Saved to history, but couldn't update the employer's requested days: " + (e.message || e));
+    toast("Saved to history, but couldn't update the employer's requested days: " + errText(e), "error");
   }
 
   markWorkedContext = null;
   view = "main"; mainTab = "history";
   render();
-};
+  toast(`Logged ${daysWorked.length} day${daysWorked.length === 1 ? "" : "s"} to History.`, "ok");
+});
 
 window.openResume = (workerId) => {
   resumeWorkerId = workerId;
@@ -669,104 +992,176 @@ window.openResume = (workerId) => {
   render();
 };
 
-// ---------- render ----------
+// ---------- render: calendar ----------
 function renderCalendarGrid(){
   const first = new Date(calYear, calMonth, 1);
   const startDow = first.getDay();
   const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
   const monthName = first.toLocaleDateString(undefined, { month:"long", year:"numeric" });
   const isEmployer = currentUser.role === "employer";
+  const today = todayStr();
+  const now = new Date();
+  const atCurrentMonth = calYear === now.getFullYear() && calMonth === now.getMonth();
+  const beforeCurrentMonth = calYear < now.getFullYear() || (calYear === now.getFullYear() && calMonth < now.getMonth());
 
   const empCounts = computeCounts(allEmployers, "requestedDates");
   const workerCounts = isEmployer ? computeCounts(allWorkers, "availability") : {};
 
   let cells = "";
-  for (let i=0;i<startDow;i++) cells += `<div class="cal-day empty"></div>`;
+  for (let i=0;i<startDow;i++) cells += `<div class="cal-day empty" aria-hidden="true"></div>`;
   for (let d=1; d<=daysInMonth; d++){
     const iso = dateKey(calYear, calMonth, d);
-    const isPast = iso < todayStr();
+    const isPast = iso < today;
+    const isToday = iso === today;
     const isSel = selectedDates.has(iso);
     const eCount = empCounts[iso] || 0;
     const wCount = workerCounts[iso] || 0;
-    cells += `<div class="cal-day ${isPast?'past':''} ${isSel?'selected':''}" ${isPast ? '' : `onclick="toggleDay('${iso}')"`}>
-      <span class="day-num">${d}</span>
-      <span class="dot-row">
-        ${eCount ? `<span class="dot dot-red" title="${eCount} employer(s) looking">${eCount}</span>` : ""}
-        ${wCount ? `<span class="dot dot-blue" title="${wCount} worker(s) available">${wCount}</span>` : ""}
+    const readable = parseISO(iso).toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" });
+    const notes = [
+      isToday ? "today" : "",
+      isSel ? "picked" : "",
+      eCount ? `${eCount} employer${eCount === 1 ? "" : "s"} looking` : "",
+      wCount ? `${wCount} worker${wCount === 1 ? "" : "s"} available` : "",
+      isPast ? "past" : ""
+    ].filter(Boolean).join(", ");
+    cells += `<button type="button" id="day-${iso}" class="cal-day ${isToday ? "today" : ""}"
+      aria-pressed="${isSel ? "true" : "false"}"
+      aria-label="${escapeHtml(readable + (notes ? " — " + notes : ""))}"
+      ${isPast ? "disabled" : `onclick="toggleDay('${iso}')"`}>
+      <span class="day-num" aria-hidden="true">${d}</span>
+      <span class="dot-row" aria-hidden="true">
+        ${eCount ? `<span class="dot dot-red">${eCount}</span>` : ""}
+        ${wCount ? `<span class="dot dot-blue">${wCount}</span>` : ""}
       </span>
-    </div>`;
+    </button>`;
   }
+
+  const picked = selectedDates.size;
+  const unsaved = hasUnsavedDates();
 
   return `
     <div class="cal-header">
-      <button onclick="navMonth(-1)" aria-label="Previous month">‹</button>
-      <div class="cal-title">${monthName}</div>
-      <button onclick="navMonth(1)" aria-label="Next month">›</button>
+      <button type="button" onclick="navMonth(-1)" aria-label="Previous month" ${beforeCurrentMonth || atCurrentMonth ? "disabled" : ""}>‹</button>
+      <div class="cal-title">${escapeHtml(monthName)}</div>
+      <button type="button" onclick="navMonth(1)" aria-label="Next month">›</button>
     </div>
+    ${atCurrentMonth ? "" : `<button type="button" class="cal-today-btn" onclick="goToday()">← Back to this month</button>`}
     <div class="legend">
       <span><span class="sw" style="background:var(--select-gold)"></span> Your picks</span>
       <span><span class="sw" style="background:var(--pin-red)"></span> Employers looking</span>
       ${isEmployer ? `<span><span class="sw" style="background:var(--pin-blue)"></span> Workers available</span>` : ""}
+      <span><span class="sw ring"></span> Today</span>
     </div>
     <div class="cal-grid">
-      ${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<div class="cal-dow">${d}</div>`).join("")}
+      ${["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<div class="cal-dow" aria-hidden="true">${d}</div>`).join("")}
       ${cells}
     </div>
+    <p class="pick-count">
+      ${picked ? `${picked} day${picked === 1 ? "" : "s"} picked${unsaved ? "" : " and posted"}.` : "No days picked yet — tap the days above."}
+      ${picked ? `<button type="button" class="switch-link" onclick="clearMonthPicks()">Clear this month</button>` : ""}
+    </p>
     <div class="save-row">
-      <button class="btn ${flashClass('confirm-btn')}" onclick="confirmDates()">Confirm ${isEmployer ? "requested" : "available"} days</button>
-      <span class="saved-flash" id="savedFlash">Saved ✓</span>
+      <button type="button" class="btn ${flashClass('confirm-btn')}" onclick="confirmDates()">Confirm ${isEmployer ? "requested" : "available"} days</button>
+      ${unsaved ? `<span class="unsaved-note">Unsaved changes</span>` : ""}
+      <span class="saved-flash" id="savedFlash" role="status">Saved ✓</span>
     </div>
+    ${isEmployer ? `<p class="pick-count"><button type="button" class="switch-link" onclick="goJobInfo()">✏️ Edit job description &amp; pay</button></p>` : ""}
   `;
+}
+
+// ---------- render: list ----------
+function searchRow(placeholder){
+  return `
+    <div class="search-row">
+      <label class="sr-only" for="listSearch">Search the board</label>
+      <input id="listSearch" class="search-input" type="search" placeholder="${escapeHtml(placeholder)}"
+             value="${escapeHtml(listQuery)}" oninput="setListQuery(this.value)">
+      ${listQuery ? `<button type="button" class="btn small ghost" onclick="setListQuery('')">Clear</button>` : ""}
+    </div>`;
+}
+
+function employerListing(e, { showYou = false } = {}){
+  const dates = upcoming(e.requestedDates);
+  return `
+    <div class="listing">
+      <p class="listing-name">${escapeHtml(displayName(e))}${showYou && e.id === currentUser.docId ? " (you)" : ""}</p>
+      ${e.phone ? `<p class="listing-meta">${phoneLink(e.phone)}</p>` : ""}
+      ${jobLine(e)}
+      <div>${chipsFor(dates)}</div>
+    </div>`;
 }
 
 function renderListView(){
+  const noneFound = (what) => listQuery.trim()
+    ? `<div class="empty-state">Nothing matching “${escapeHtml(listQuery.trim())}”.</div>`
+    : `<div class="empty-state">${escapeHtml(what)}</div>`;
+
   if (currentUser.role === "worker") {
-    const withDates = allEmployers.filter(e => (e.requestedDates||[]).length);
+    const withDates = allEmployers
+      .filter(e => upcoming(e.requestedDates).length)
+      .filter(e => matchesQuery(displayName(e), e.jobDescription, e.payRate))
+      .sort(byName);
     return `
-      <div class="section-label">Employers looking for help</div>
-      ${withDates.length ? withDates.map(e => `
-        <div class="listing">
-          <p class="listing-name">${escapeHtml(e.firstName)} ${escapeHtml(e.lastName)}</p>
-          ${e.phone ? `<p class="listing-meta">📞 ${escapeHtml(e.phone)}</p>` : ""}
-          ${(e.jobDescription || e.payRate) ? `<p class="listing-meta">${escapeHtml(e.jobDescription||"")}${e.jobDescription && e.payRate ? " · " : ""}${escapeHtml(e.payRate||"")}</p>` : ""}
-          <div>${formatDateRanges(e.requestedDates).map(r=>`<span class="date-chip">${r}</span>`).join("")}</div>
-        </div>
-      `).join("") : `<div class="empty-state">No one's posted a request yet. Check back soon.</div>`}
+      ${searchRow("Search by name, job, or pay…")}
+      <div class="section-label"><span>Employers looking for help</span><span class="count">${withDates.length}</span></div>
+      ${withDates.length
+        ? withDates.map(e => employerListing(e)).join("")
+        : noneFound("No one's posted a request yet. Check back soon.")}
     `;
   }
-  const withAvail = allWorkers.filter(w => (w.availability||[]).length);
-  const allWithRequests = allEmployers.filter(e => (e.requestedDates||[]).length);
+
+  const withAvail = allWorkers
+    .filter(w => upcoming(w.availability).length)
+    .filter(w => matchesQuery(displayName(w), w.parentName))
+    .sort(byName);
+  const allWithRequests = allEmployers
+    .filter(e => upcoming(e.requestedDates).length)
+    .filter(e => matchesQuery(displayName(e), e.jobDescription, e.payRate))
+    .sort((a, b) => {
+      if (a.id === currentUser.docId) return -1;
+      if (b.id === currentUser.docId) return 1;
+      return byName(a, b);
+    });
+
   return `
-    <div class="section-label">Available workers</div>
+    ${searchRow("Search by name, job, or pay…")}
+    <div class="section-label"><span>Available workers</span><span class="count">${withAvail.length}</span></div>
     ${withAvail.length ? withAvail.map(w => `
       <div class="listing">
-        <p class="listing-name">${escapeHtml(w.firstName)} ${escapeHtml(w.lastName)}, ${escapeHtml(String(w.age))}</p>
-        <p class="listing-meta">📞 ${escapeHtml(w.phone)} &nbsp;·&nbsp; Parent: ${escapeHtml(w.parentName)}</p>
-        <div>${formatDateRanges(w.availability).map(r=>`<span class="date-chip">${r}</span>`).join("")}</div>
-        <button class="btn small ${flashClass('resume-btn')}" style="margin-top:8px;background:var(--paper-dark);color:var(--ink);border:2px solid var(--ink);box-shadow:none;" onclick="openResume('${w.id}')">📄 Resume</button>
+        <p class="listing-name">${escapeHtml(displayName(w))}${w.age ? `, ${escapeHtml(String(w.age))}` : ""}</p>
+        <p class="listing-meta">${phoneLink(w.phone)}${w.phone && w.parentName ? " &nbsp;·&nbsp; " : ""}${w.parentName ? `Parent: ${escapeHtml(w.parentName)}` : ""}</p>
+        <div>${chipsFor(upcoming(w.availability))}</div>
+        <div class="listing-actions">
+          <button type="button" class="btn small ghost ${flashClass('resume-btn')}" onclick="openResume('${escapeHtml(w.id)}')">📄 Resume</button>
+        </div>
       </div>
-    `).join("") : `<div class="empty-state">No workers have posted availability yet.</div>`}
+    `).join("") : noneFound("No workers have posted availability yet.")}
 
-    <div class="section-label">All requests</div>
-    ${allWithRequests.length ? allWithRequests.map(e => `
-      <div class="listing">
-        <p class="listing-name">${escapeHtml(e.firstName)} ${escapeHtml(e.lastName)}${e.id === currentUser.docId ? " (you)" : ""}</p>
-        ${e.phone ? `<p class="listing-meta">📞 ${escapeHtml(e.phone)}</p>` : ""}
-        ${(e.jobDescription || e.payRate) ? `<p class="listing-meta">${escapeHtml(e.jobDescription||"")}${e.jobDescription && e.payRate ? " · " : ""}${escapeHtml(e.payRate||"")}</p>` : ""}
-        <div>${formatDateRanges(e.requestedDates).map(r=>`<span class="date-chip">${r}</span>`).join("")}</div>
-      </div>
-    `).join("") : `<div class="empty-state">No requests posted yet.</div>`}
+    <div class="section-label"><span>All requests</span><span class="count">${allWithRequests.length}</span></div>
+    ${allWithRequests.length
+      ? allWithRequests.map(e => employerListing(e, { showYou: true })).join("")
+      : noneFound("No requests posted yet.")}
   `;
 }
 
+// ---------- render: matches ----------
 function renderMatchesView(){
   matchesCache = [];
+
   if (currentUser.role === "worker") {
-    const myDates = currentUser.availability || [];
+    const myDates = upcoming(currentUser.availability);
     const matches = allEmployers
-      .map(e => ({ e, overlap: getOverlap(myDates, e.requestedDates) }))
-      .filter(m => m.overlap.length);
-    return matches.length ? matches.map(({e, overlap}) => {
+      .map(e => ({ e, overlap: getOverlap(myDates, upcoming(e.requestedDates)) }))
+      .filter(m => m.overlap.length)
+      .sort((a, b) => a.overlap[0].localeCompare(b.overlap[0]) || byName(a.e, b.e));
+
+    if (!matches.length) {
+      return `<div class="empty-state">${myDates.length
+        ? "No matches yet. Once an employer needs help on one of your days, they'll show up here."
+        : "No matches yet — post some available days on the Calendar tab first."}</div>`;
+    }
+
+    return matches.map(({ e, overlap }) => {
       const idx = matchesCache.length;
       matchesCache.push({
         workerId: currentUser.docId, workerName: displayName(currentUser),
@@ -776,20 +1171,31 @@ function renderMatchesView(){
       });
       return `
       <div class="listing">
-        <p class="listing-name">🤝 ${escapeHtml(e.firstName)} ${escapeHtml(e.lastName)}</p>
-        ${e.phone ? `<p class="listing-meta">📞 ${escapeHtml(e.phone)}</p>` : ""}
-        ${(e.jobDescription || e.payRate) ? `<p class="listing-meta">${escapeHtml(e.jobDescription||"")}${e.jobDescription && e.payRate ? " · " : ""}${escapeHtml(e.payRate||"")}</p>` : ""}
-        <div>${formatDateRanges(overlap).map(r=>`<span class="date-chip">${r}</span>`).join("")}</div>
-        <button class="btn small ${flashClass('mark-worked-btn')}" style="margin-top:10px;" onclick="startMarkWorked(${idx})">✅ Mark days worked</button>
-      </div>
-    `;
-    }).join("") : `<div class="empty-state">No matches yet. Once your availability overlaps with an employer's request, they'll show up here.</div>`;
+        <p class="listing-name">🤝 ${escapeHtml(displayName(e))}</p>
+        ${e.phone ? `<p class="listing-meta">${phoneLink(e.phone)}</p>` : ""}
+        ${jobLine(e)}
+        <p class="listing-meta">${overlap.length} matching day${overlap.length === 1 ? "" : "s"}</p>
+        <div>${chipsFor(overlap)}</div>
+        <div class="listing-actions">
+          <button type="button" class="btn small ${flashClass('mark-worked-btn')}" onclick="startMarkWorked(${idx})">✅ Mark days worked</button>
+        </div>
+      </div>`;
+    }).join("");
   }
-  const myDates = currentUser.requestedDates || [];
+
+  const myDates = upcoming(currentUser.requestedDates);
   const matches = allWorkers
-    .map(w => ({ w, overlap: getOverlap(myDates, w.availability) }))
-    .filter(m => m.overlap.length);
-  return matches.length ? matches.map(({w, overlap}) => {
+    .map(w => ({ w, overlap: getOverlap(myDates, upcoming(w.availability)) }))
+    .filter(m => m.overlap.length)
+    .sort((a, b) => a.overlap[0].localeCompare(b.overlap[0]) || byName(a.w, b.w));
+
+  if (!matches.length) {
+    return `<div class="empty-state">${myDates.length
+      ? "No matches yet. Once a worker is free on one of your days, they'll show up here."
+      : "No matches yet — post the days you need help on the Calendar tab first."}</div>`;
+  }
+
+  return matches.map(({ w, overlap }) => {
     const idx = matchesCache.length;
     matchesCache.push({
       workerId: w.id, workerName: displayName(w),
@@ -799,40 +1205,63 @@ function renderMatchesView(){
     });
     return `
     <div class="listing">
-      <p class="listing-name">🤝 ${escapeHtml(w.firstName)} ${escapeHtml(w.lastName)}, ${escapeHtml(String(w.age))}</p>
-      <p class="listing-meta">📞 ${escapeHtml(w.phone)} &nbsp;·&nbsp; Parent: ${escapeHtml(w.parentName)}</p>
-      <div>${formatDateRanges(overlap).map(r=>`<span class="date-chip">${r}</span>`).join("")}</div>
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-        <button class="btn small ${flashClass('mark-worked-btn')}" onclick="startMarkWorked(${idx})">✅ Mark days worked</button>
-        <button class="btn small ${flashClass('resume-btn')}" style="background:var(--paper-dark);color:var(--ink);border:2px solid var(--ink);box-shadow:none;" onclick="openResume('${w.id}')">📄 Resume</button>
+      <p class="listing-name">🤝 ${escapeHtml(displayName(w))}${w.age ? `, ${escapeHtml(String(w.age))}` : ""}</p>
+      <p class="listing-meta">${phoneLink(w.phone)}${w.phone && w.parentName ? " &nbsp;·&nbsp; " : ""}${w.parentName ? `Parent: ${escapeHtml(w.parentName)}` : ""}</p>
+      <p class="listing-meta">${overlap.length} matching day${overlap.length === 1 ? "" : "s"}</p>
+      <div>${chipsFor(overlap)}</div>
+      <div class="listing-actions">
+        <button type="button" class="btn small ${flashClass('mark-worked-btn')}" onclick="startMarkWorked(${idx})">✅ Mark days worked</button>
+        <button type="button" class="btn small ghost ${flashClass('resume-btn')}" onclick="openResume('${escapeHtml(w.id)}')">📄 Resume</button>
       </div>
-    </div>
-  `;
-  }).join("") : `<div class="empty-state">No matches yet. Once a worker's availability overlaps with your request, they'll show up here.</div>`;
+    </div>`;
+  }).join("");
+}
+
+// ---------- render: history ----------
+function loggedLine(record){
+  if (!record.completedAt) return "";
+  const d = new Date(record.completedAt);
+  if (isNaN(d)) return "";
+  return `<p class="listing-meta">Logged ${escapeHtml(d.toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }))}</p>`;
 }
 
 function renderHistoryView(){
-  if (currentUser.role === "worker") {
-    const mine = allCompletedWork.filter(r => r.workerId === currentUser.docId);
-    const sorted = [...mine].sort((a,b) => (b.completedAt||"").localeCompare(a.completedAt||""));
-    if (!sorted.length) return `<div class="empty-state">No completed work yet — it'll show up here once a match gets marked done.</div>`;
-    return sorted.map(r => `
+  const isWorker = currentUser.role === "worker";
+  const records = (isWorker ? allCompletedWork.filter(r => r.workerId === currentUser.docId) : allCompletedWork)
+    .slice()
+    .sort((a,b) => (b.completedAt||"").localeCompare(a.completedAt||""));
+
+  if (!records.length) {
+    return `<div class="empty-state">No completed work yet — it'll show up here once a match gets marked done.</div>`;
+  }
+
+  const totalDays = records.reduce((sum, r) => sum + (r.days || []).length, 0);
+  const stats = `
+    <div class="stat-row">
+      <div class="stat"><strong>${records.length}</strong><span>${isWorker ? "jobs" : "jobs on the board"}</span></div>
+      <div class="stat"><strong>${totalDays}</strong><span>days worked</span></div>
+    </div>`;
+
+  if (isWorker) {
+    return stats + records.map(r => `
       <div class="listing">
         <p class="listing-name">${escapeHtml(r.employerName)}</p>
-        ${(r.jobDescription || r.payRate) ? `<p class="listing-meta">${escapeHtml(r.jobDescription||"")}${r.jobDescription && r.payRate ? " · " : ""}${escapeHtml(r.payRate||"")}</p>` : ""}
-        <div>${formatDateRanges(r.days).map(x=>`<span class="date-chip">${x}</span>`).join("")}</div>
+        ${jobLine(r)}
+        <div>${chipsFor(r.days)}</div>
+        ${loggedLine(r)}
       </div>
     `).join("");
   }
-  // employers see every completed job on the board, not just their own
-  const sorted = [...allCompletedWork].sort((a,b) => (b.completedAt||"").localeCompare(a.completedAt||""));
-  if (!sorted.length) return `<div class="empty-state">No completed work yet — it'll show up here once a match gets marked done.</div>`;
-  return sorted.map(r => `
+
+  return stats + records.map(r => `
     <div class="listing">
-      <p class="listing-name">${escapeHtml(r.workerName)} <span style="font-weight:400;color:#7a6f5c;">for</span> ${escapeHtml(r.employerName)}</p>
-      ${(r.jobDescription || r.payRate) ? `<p class="listing-meta">${escapeHtml(r.jobDescription||"")}${r.jobDescription && r.payRate ? " · " : ""}${escapeHtml(r.payRate||"")}</p>` : ""}
-      <div>${formatDateRanges(r.days).map(x=>`<span class="date-chip">${x}</span>`).join("")}</div>
-      <button class="btn small" style="margin-top:8px;background:var(--paper-dark);color:var(--ink);border:2px solid var(--ink);box-shadow:none;" onclick="openResume('${r.workerId}')">📄 Resume</button>
+      <p class="listing-name">${escapeHtml(r.workerName)} <span style="font-weight:400;color:var(--muted);">for</span> ${escapeHtml(r.employerName)}</p>
+      ${jobLine(r)}
+      <div>${chipsFor(r.days)}</div>
+      ${loggedLine(r)}
+      <div class="listing-actions">
+        <button type="button" class="btn small ghost" onclick="openResume('${escapeHtml(r.workerId)}')">📄 Resume</button>
+      </div>
     </div>
   `).join("");
 }
@@ -840,22 +1269,31 @@ function renderHistoryView(){
 function renderResumeScreen(){
   const self = currentUser.role === "worker" && currentUser.docId === resumeWorkerId ? currentUser : null;
   const w = self || allWorkers.find(x => x.id === resumeWorkerId);
-  const records = allCompletedWork.filter(r => r.workerId === resumeWorkerId).sort((a,b) => (b.completedAt||"").localeCompare(a.completedAt||""));
+  const records = allCompletedWork
+    .filter(r => r.workerId === resumeWorkerId)
+    .sort((a,b) => (b.completedAt||"").localeCompare(a.completedAt||""));
   const totalDays = records.reduce((sum,r) => sum + (r.days||[]).length, 0);
+  const employers = new Set(records.map(r => r.employerId)).size;
   return `
-    <div class="board-title">📌 Rent-A-Teenager</div>
+    ${HEADER}
     <div class="card">
       <p class="eyebrow">Resume</p>
       <h2 class="headline">${w ? escapeHtml(displayName(w)) : "Worker"}</h2>
-      <p class="desc">${totalDays} day${totalDays===1?"":"s"} worked across ${records.length} job${records.length===1?"":"s"}.</p>
+      ${records.length ? `
+        <div class="stat-row">
+          <div class="stat"><strong>${records.length}</strong><span>jobs</span></div>
+          <div class="stat"><strong>${totalDays}</strong><span>days worked</span></div>
+          <div class="stat"><strong>${employers}</strong><span>${employers === 1 ? "employer" : "employers"}</span></div>
+        </div>` : `<p class="desc">Nothing logged yet.</p>`}
       ${records.length ? records.map(r => `
         <div class="listing">
           <p class="listing-name">${escapeHtml(r.employerName)}</p>
-          ${(r.jobDescription || r.payRate) ? `<p class="listing-meta">${escapeHtml(r.jobDescription||"")}${r.jobDescription && r.payRate ? " · " : ""}${escapeHtml(r.payRate||"")}</p>` : ""}
-          <div>${formatDateRanges(r.days).map(x=>`<span class="date-chip">${x}</span>`).join("")}</div>
+          ${jobLine(r)}
+          <div>${chipsFor(r.days)}</div>
+          ${loggedLine(r)}
         </div>
       `).join("") : `<div class="empty-state">No completed jobs yet.</div>`}
-      <button class="link-back" onclick="goMain()">← Back</button>
+      <button type="button" class="link-back" onclick="goMain()">← Back</button>
     </div>`;
 }
 
@@ -865,179 +1303,211 @@ function renderTutorialOverlay(){
   const isLast = tutorialStep >= steps.length - 1;
   return `
     <div class="tutorial-overlay">
-      <div class="tutorial-popup">
-        <p>${step.text}</p>
+      <div class="tutorial-popup" role="dialog" aria-modal="true" aria-labelledby="tutorialText">
+        <p class="tutorial-progress">Step ${tutorialStep + 1} of ${steps.length}</p>
+        <p id="tutorialText">${escapeHtml(step.text)}</p>
         <div class="tutorial-controls">
-          <button class="switch-link" onclick="skipTutorial()">Skip tutorial</button>
-          <button class="btn small" onclick="nextTutorialStep()">${isLast ? "Done" : "Next"}</button>
+          <button type="button" class="switch-link" onclick="skipTutorial()">Skip tutorial</button>
+          <button type="button" class="btn small tutorial-next" onclick="nextTutorialStep()">${isLast ? "Done" : "Next"}</button>
         </div>
       </div>
     </div>`;
 }
 
-function render(){
-  if (view === "loading") { root.innerHTML = `<div class="loading-msg">Pinning up the corkboard…</div>`; return; }
+function renderErrorBanner(){
+  if (!dataError) return "";
+  return `
+    <div class="banner" role="alert">
+      <span>${escapeHtml(dataError)}</span>
+      <button type="button" class="btn small danger" onclick="retryListeners()">Retry</button>
+    </div>`;
+}
+
+// ---------- render ----------
+function viewHtml(){
+  if (view === "loading") return `<div class="loading-msg">Pinning up the corkboard…</div>`;
 
   if (view === "roleSelect") {
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
-      <div class="board-sub">The neighborhood job board — post work, find work.</div>
+    return `
+      ${HEADER}
+      <p class="board-sub">The neighborhood job board — post work, find work.</p>
       <div class="card">
         <p class="eyebrow">Get started</p>
         <h2 class="headline">Who are you?</h2>
         <p class="desc">Pick one to continue.</p>
         <div class="role-grid">
-          <div class="role-btn" onclick="goWorkerName()"><span class="emoji">🧑‍🔧</span> Worker<span class="tag">I want to find work</span></div>
-          <div class="role-btn" onclick="goEmployerPin()"><span class="emoji">🏠</span> Employer<span class="tag">I need to hire help</span></div>
+          <button type="button" class="role-btn" onclick="goWorkerName()"><span class="emoji" aria-hidden="true">🧑‍🔧</span> Worker<span class="tag">I want to find work</span></button>
+          <button type="button" class="role-btn" onclick="goEmployerPin()"><span class="emoji" aria-hidden="true">🏠</span> Employer<span class="tag">I need to hire help</span></button>
         </div>
       </div>`;
-    return;
   }
 
   if (view === "employerPin") {
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
+    return `
+      ${HEADER}
       <div class="card pin-blue">
         <p class="eyebrow">Employer access</p>
         <h2 class="headline">Enter the board PIN</h2>
         <p class="desc">Ask whoever runs the board if you don't have it.</p>
-        <label for="pinInput">PIN</label>
-        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autofocus>
-        ${formError ? `<div class="error-msg">${formError}</div>` : ""}
-        <button class="btn full" onclick="submitPin()">Continue</button>
-        <button class="link-back" onclick="goRoleSelect()">← Back</button>
+        <form onsubmit="event.preventDefault();submitPin();">
+          <label for="pinInput">PIN</label>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" data-autofocus>
+          ${formError ? `<div class="error-msg" role="alert">${escapeHtml(formError)}</div>` : ""}
+          <button type="submit" class="btn full">Continue</button>
+        </form>
+        <button type="button" class="link-back" onclick="goRoleSelect()">← Back</button>
       </div>`;
-    return;
   }
 
   if (view === "employerName") {
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
+    return `
+      ${HEADER}
       <div class="card pin-blue">
         <p class="eyebrow">Employer access</p>
         <h2 class="headline">Your info</h2>
         <p class="desc">Already registered? Enter the same name to pull up your saved requests.</p>
-        <label for="empFirst">First name</label>
-        <input id="empFirst" type="text" autocomplete="off" autofocus>
-        <label for="empLast">Last name</label>
-        <input id="empLast" type="text" autocomplete="off">
-        <label for="empPhone">Phone number</label>
-        <input id="empPhone" type="tel" autocomplete="off">
-        ${formError ? `<div class="error-msg">${formError}</div>` : ""}
-        <button class="btn full" onclick="submitEmployerName()">Enter the board</button>
-        <button class="link-back" onclick="goEmployerPin()">← Back</button>
+        <form onsubmit="event.preventDefault();submitEmployerName();">
+          <label for="empFirst">First name</label>
+          <input id="empFirst" type="text" autocomplete="given-name" data-autofocus>
+          <label for="empLast">Last name</label>
+          <input id="empLast" type="text" autocomplete="family-name">
+          <label for="empPhone">Phone number</label>
+          <input id="empPhone" type="tel" inputmode="tel" autocomplete="tel">
+          <p class="hint">Workers see this so they can reach you about the job.</p>
+          ${formError ? `<div class="error-msg" role="alert">${escapeHtml(formError)}</div>` : ""}
+          <button type="submit" class="btn full">Enter the board</button>
+        </form>
+        <button type="button" class="link-back" onclick="goEmployerPin()">← Back</button>
       </div>`;
-    return;
   }
 
   if (view === "workerName") {
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
+    return `
+      ${HEADER}
       <div class="card">
         <p class="eyebrow">Worker access</p>
         <h2 class="headline">Your name</h2>
         <p class="desc">Already signed up? Enter the same name and we'll pull up your info — no need to retype anything. No PIN needed here.</p>
-        <label for="wFirstLookup">First name</label>
-        <input id="wFirstLookup" type="text" autocomplete="off" autofocus>
-        <label for="wLastLookup">Last name</label>
-        <input id="wLastLookup" type="text" autocomplete="off">
-        ${formError ? `<div class="error-msg">${formError}</div>` : ""}
-        <button class="btn full" onclick="submitWorkerName()">Continue</button>
-        <button class="link-back" onclick="goRoleSelect()">← Back</button>
+        <form onsubmit="event.preventDefault();submitWorkerName();">
+          <label for="wFirstLookup">First name</label>
+          <input id="wFirstLookup" type="text" autocomplete="given-name" data-autofocus>
+          <label for="wLastLookup">Last name</label>
+          <input id="wLastLookup" type="text" autocomplete="family-name">
+          ${formError ? `<div class="error-msg" role="alert">${escapeHtml(formError)}</div>` : ""}
+          <button type="submit" class="btn full">Continue</button>
+        </form>
+        <button type="button" class="link-back" onclick="goRoleSelect()">← Back</button>
       </div>`;
-    return;
   }
 
   if (view === "workerInfo") {
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
+    return `
+      ${HEADER}
       <div class="card">
         <p class="eyebrow">Worker sign-up</p>
         <h2 class="headline">A few more details</h2>
         <p class="desc">${escapeHtml(pendingWorker.first)} ${escapeHtml(pendingWorker.last)}</p>
-        <label for="wPhone">Phone number</label>
-        <input id="wPhone" type="tel" autocomplete="off" autofocus>
-        <label for="wAge">Age</label>
-        <input id="wAge" type="number" min="13" max="19">
-        <label for="wParent">Parent name</label>
-        <input id="wParent" type="text" autocomplete="off">
-        <p class="hint">Employers can see this info to contact you about work.</p>
-        ${formError ? `<div class="error-msg">${formError}</div>` : ""}
-        <button class="btn full" onclick="submitWorkerInfo()">Enter the board</button>
-        <button class="link-back" onclick="goWorkerName()">← Back</button>
+        <form onsubmit="event.preventDefault();submitWorkerInfo();">
+          <label for="wPhone">Phone number</label>
+          <input id="wPhone" type="tel" inputmode="tel" autocomplete="tel" data-autofocus>
+          <label for="wAge">Age</label>
+          <input id="wAge" type="number" inputmode="numeric" min="10" max="25">
+          <label for="wParent">Parent name</label>
+          <input id="wParent" type="text" autocomplete="off">
+          <p class="hint">Employers can see this info to contact you about work.</p>
+          ${formError ? `<div class="error-msg" role="alert">${escapeHtml(formError)}</div>` : ""}
+          <button type="submit" class="btn full">Enter the board</button>
+        </form>
+        <button type="button" class="link-back" onclick="goWorkerName()">← Back</button>
       </div>`;
-    return;
   }
 
   if (view === "employerJobInfo") {
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
+    return `
+      ${HEADER}
       <div class="card pin-blue">
-        <p class="eyebrow">Almost done</p>
+        <p class="eyebrow">Optional</p>
         <h2 class="headline">What's the job?</h2>
-        <label for="jobDesc">What kind of job?</label>
-        <input id="jobDesc" type="text" placeholder="e.g. Sweeping the job site with a toothbrush" value="${escapeHtml(currentUser.jobDescription||"")}">
-        <label for="payRate">What will you pay?</label>
-        <input id="payRate" type="text" placeholder="e.g. $1.50/hr and a warm Gatorade" value="${escapeHtml(currentUser.payRate||"")}">
-        <button class="btn full" onclick="saveJobInfo()">Save</button>
-        <button class="btn full" style="background:var(--paper-dark);color:var(--ink);border:2px solid var(--ink);box-shadow:none;margin-top:10px;font-size:1.15rem;" onclick="skipJobInfo()">Skip →</button>
+        <p class="desc">This shows up on your listing so workers know what they're signing up for. You can change it any time.</p>
+        <form onsubmit="event.preventDefault();saveJobInfo();">
+          <label for="jobDesc">What kind of job?</label>
+          <input id="jobDesc" type="text" placeholder="e.g. Sweeping the job site with a toothbrush" value="${escapeHtml(currentUser.jobDescription||"")}" data-autofocus>
+          <label for="payRate">What will you pay?</label>
+          <input id="payRate" type="text" placeholder="e.g. $1.50/hr and a warm Gatorade" value="${escapeHtml(currentUser.payRate||"")}">
+          <button type="submit" class="btn full">Save</button>
+        </form>
+        <button type="button" class="btn full ghost" style="font-size:1.05rem;" onclick="skipJobInfo()">Skip →</button>
       </div>`;
-    return;
   }
 
   if (view === "settings") {
     const isEmployer = currentUser.role === "employer";
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
+    return `
+      ${HEADER}
       <div class="card">
         <p class="eyebrow">Settings</p>
         <h2 class="headline">${escapeHtml(displayName(currentUser))}</h2>
-        <p class="desc">Deleting removes this entry from Firebase for good — it won't come back by logging in again.</p>
-        <button class="btn full" style="background:var(--pin-red)" onclick="deleteMyEntry()">Delete my entry</button>
-        <button class="link-back" onclick="replayTutorial()">↻ Replay tutorial</button>
-        <button class="link-back" onclick="goMain()">← Back</button>
+        <p class="desc">
+          Signed in as ${escapeHtml(currentUser.role)}${currentUser.phone ? ` · ${escapeHtml(formatPhone(currentUser.phone))}` : ""}.
+          Deleting removes this entry from the board for good — it won't come back by signing in again.
+        </p>
+        ${isEmployer ? `<button type="button" class="btn full ghost" onclick="goJobInfo()">✏️ Edit job description &amp; pay</button>` : ""}
+        <button type="button" class="btn full danger" onclick="deleteMyEntry()">Delete my entry</button>
+        <button type="button" class="link-back" onclick="replayTutorial()">↻ Replay tutorial</button>
+        <button type="button" class="link-back" onclick="goMain()">← Back</button>
       </div>
       ${isEmployer ? `
       <div class="card pin-blue">
         <p class="eyebrow">Manage all entries</p>
         <h2 class="headline">Workers</h2>
-        ${allWorkers.length ? allWorkers.map(w => `
+        ${allWorkers.length ? allWorkers.slice().sort(byName).map(w => `
           <div class="listing" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <span class="listing-name" style="margin:0;">${escapeHtml(w.firstName)} ${escapeHtml(w.lastName)}</span>
-            <button class="btn small" style="background:var(--pin-red)" onclick="deleteEntry('workers','${w.id}')">Delete</button>
+            <span class="listing-name" style="margin:0;">${escapeHtml(displayName(w))}</span>
+            <button type="button" class="btn small danger" onclick="deleteEntry('workers','${escapeHtml(w.id)}')">Delete</button>
           </div>
         `).join("") : `<div class="empty-state">No workers yet.</div>`}
         <h2 class="headline" style="margin-top:20px;">Employers</h2>
-        ${allEmployers.length ? allEmployers.map(e => `
+        ${allEmployers.length ? allEmployers.slice().sort(byName).map(e => `
           <div class="listing" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <span class="listing-name" style="margin:0;">${escapeHtml(e.firstName)} ${escapeHtml(e.lastName)}</span>
-            <button class="btn small" style="background:var(--pin-red)" onclick="deleteEntry('employers','${e.id}')">Delete</button>
+            <span class="listing-name" style="margin:0;">${escapeHtml(displayName(e))}${e.id === currentUser.docId ? " (you)" : ""}</span>
+            <button type="button" class="btn small danger" onclick="deleteEntry('employers','${escapeHtml(e.id)}')">Delete</button>
           </div>
         `).join("") : `<div class="empty-state">No employers yet.</div>`}
       </div>` : ""}`;
-    return;
   }
 
   if (view === "main") {
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
+    const isWorker = currentUser.role === "worker";
+    const matchCount = isWorker
+      ? allEmployers.filter(e => getOverlap(upcoming(currentUser.availability), upcoming(e.requestedDates)).length).length
+      : allWorkers.filter(w => getOverlap(upcoming(currentUser.requestedDates), upcoming(w.availability)).length).length;
+
+    const tab = (id, label, count) => `
+      <button type="button" id="tab-${id}" role="tab" aria-selected="${mainTab === id}" aria-controls="tabpanel"
+        class="tab-btn ${flashClass('tab-' + id)}" onclick="setTab('${id}')">
+        ${label}${count ? ` <span class="tab-count">${count}</span>` : ""}
+      </button>`;
+
+    return `
+      ${HEADER}
       <div class="topbar">
-        <div class="whoami"><strong>${escapeHtml(displayName(currentUser))}</strong><span class="badge ${currentUser.role}">${currentUser.role}</span></div>
+        <div class="whoami"><strong>${escapeHtml(displayName(currentUser))}</strong><span class="badge ${escapeHtml(currentUser.role)}">${escapeHtml(currentUser.role)}</span></div>
         <span>
-          <button class="switch-link ${flashClass('settings-btn')}" onclick="goSettings()">Settings ⚙️</button>
+          <button type="button" class="switch-link ${flashClass('settings-btn')}" onclick="goSettings()">Settings ⚙️</button>
           &nbsp;·&nbsp;
-          <button class="switch-link" onclick="switchUser()">Switch user</button>
+          <button type="button" class="switch-link" onclick="switchUser()">Switch user</button>
         </span>
       </div>
-      <div class="tabs">
-        <button class="tab-btn ${mainTab==='calendar'?'active':''} ${flashClass('tab-calendar')}" onclick="setTab('calendar')">📅 Cal</button>
-        <button class="tab-btn ${mainTab==='list'?'active':''} ${flashClass('tab-list')}" onclick="setTab('list')">📋 List</button>
-        <button class="tab-btn ${mainTab==='matches'?'active':''} ${flashClass('tab-matches')}" onclick="setTab('matches')">🤝 Matches</button>
-        <button class="tab-btn ${mainTab==='history'?'active':''} ${flashClass('tab-history')}" onclick="setTab('history')">🕒 History</button>
+      ${renderErrorBanner()}
+      <div class="tabs" role="tablist" aria-label="Board sections" onkeydown="tabsKey(event)">
+        ${tab("calendar", "📅 Cal")}
+        ${tab("list", "📋 List")}
+        ${tab("matches", "🤝 Matches", matchCount)}
+        ${tab("history", "🕒 History")}
       </div>
-      <div class="card">
+      <div class="card" id="tabpanel" role="tabpanel" aria-labelledby="tab-${mainTab}" tabindex="-1">
         ${mainTab === 'calendar'
-          ? `<p class="eyebrow">${currentUser.role === 'worker' ? 'Mark your availability' : 'Mark days you need help'}</p>` + renderCalendarGrid()
+          ? `<p class="eyebrow">${isWorker ? 'Mark your availability' : 'Mark days you need help'}</p>` + renderCalendarGrid()
           : mainTab === 'matches'
           ? `<p class="eyebrow">Where you overlap</p>` + renderMatchesView()
           : mainTab === 'history'
@@ -1045,36 +1515,91 @@ function render(){
           : `<p class="eyebrow">The board</p>` + renderListView()}
       </div>
       ${tutorialActive ? renderTutorialOverlay() : ""}`;
-    return;
   }
 
   if (view === "markWorked") {
     const ctx = markWorkedContext;
     const isWorkerViewing = currentUser.role === "worker";
     const otherName = isWorkerViewing ? ctx.employerName : ctx.workerName;
-    root.innerHTML = `
-      <div class="board-title">📌 Rent-A-Teenager</div>
+    return `
+      ${HEADER}
       <div class="card">
         <p class="eyebrow">Mark work done</p>
         <h2 class="headline">${isWorkerViewing ? `You worked for ${escapeHtml(otherName)}` : `${escapeHtml(otherName)} worked for you`}</h2>
         <p class="desc">Check off the days that actually happened. Anything left unchecked stays open on the calendar.</p>
         ${ctx.overlapDates.map(d => `
-          <label style="display:flex;align-items:center;gap:10px;font-weight:400;margin:10px 0;font-size:1rem;">
-            <input type="checkbox" ${markWorkedSelected.has(d) ? "checked" : ""} onchange="toggleWorkedDay('${d}')" style="width:auto;height:18px;">
-            ${formatDateChip(d)}
+          <label class="check-row">
+            <input type="checkbox" class="check" ${markWorkedSelected.has(d) ? "checked" : ""} onchange="toggleWorkedDay('${d}')">
+            ${escapeHtml(parseISO(d).toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" }))}
           </label>
         `).join("")}
-        <button class="btn full" onclick="confirmWorkDone()">Confirm completed days</button>
-        <button class="link-back" onclick="goMain()">← Cancel</button>
+        <button type="button" id="confirmWorkedBtn" class="btn full" ${markWorkedSelected.size ? "" : "disabled"} onclick="confirmWorkDone()">Confirm completed days</button>
+        <button type="button" class="link-back" onclick="goMain()">← Cancel</button>
       </div>`;
-    return;
   }
 
-  if (view === "resume") {
-    root.innerHTML = renderResumeScreen();
-    return;
-  }
+  if (view === "resume") return renderResumeScreen();
+
+  return "";
 }
+
+// Re-rendering wholesale would otherwise drop the caret out of whatever the
+// user is typing in whenever a Firestore snapshot lands.
+function captureFocus(){
+  const active = document.activeElement;
+  if (!active || !active.id || !root.contains(active)) return null;
+  if (active.tagName !== "INPUT" && active.tagName !== "TEXTAREA") return null;
+  let start = null, end = null;
+  try { start = active.selectionStart; end = active.selectionEnd; } catch (e) { /* number/tel inputs */ }
+  return { id: active.id, start, end };
+}
+function restoreFocus(snapshot){
+  if (!snapshot) return false;
+  const el = document.getElementById(snapshot.id);
+  if (!el) return false;
+  try { el.focus({ preventScroll: true }); } catch (e) { return false; }
+  if (snapshot.start != null) {
+    try { el.setSelectionRange(snapshot.start, snapshot.end); } catch (e) { /* unsupported input type */ }
+  }
+  return true;
+}
+function applyAutofocus(alreadyFocused){
+  const viewChanged = lastFocusView !== view;
+  lastFocusView = view;
+  if (alreadyFocused || !viewChanged) return;
+  const el = root.querySelector("[data-autofocus]");
+  if (el) { try { el.focus({ preventScroll: true }); } catch (e) { /* non-fatal */ } }
+}
+function placeTutorial(){
+  if (!tutorialActive) return;
+  const overlay = root.querySelector(".tutorial-overlay");
+  if (!overlay) return;
+  const flash = root.querySelector(".tutorial-flash");
+  if (flash) {
+    try { flash.scrollIntoView({ block: "center" }); } catch (e) { /* non-fatal */ }
+    const rect = flash.getBoundingClientRect();
+    // Keep the popup out of the way of whatever it's pointing at.
+    overlay.classList.toggle("at-top", rect.top + rect.height / 2 > window.innerHeight / 2);
+  }
+  const next = overlay.querySelector(".tutorial-next");
+  if (next) { try { next.focus({ preventScroll: true }); } catch (e) { /* non-fatal */ } }
+}
+
+function render(){
+  const focusSnapshot = captureFocus();
+  root.innerHTML = viewHtml();
+  const restored = restoreFocus(focusSnapshot);
+  applyAutofocus(restored);
+  placeTutorial();
+}
+
+const ESCAPABLE_VIEWS = new Set(["settings", "resume", "markWorked", "employerJobInfo"]);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (modalHost.childElementCount) return; // the modal traps its own Escape
+  if (tutorialActive) { window.skipTutorial(); return; }
+  if (ESCAPABLE_VIEWS.has(view)) window.goMain();
+});
 
 render();
 </script>
